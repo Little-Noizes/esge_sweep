@@ -35,6 +35,11 @@ with st.form("sweep_params"):
 
     duration = st.number_input("Duration (s)", min_value=0.1, max_value=600.0, value=15.0, step=0.5)
     amplitude = st.slider("Amplitude", min_value=0.0, max_value=1.0, value=0.5, step=0.01)
+    st.caption(
+        "Amplitude sets the sweep's playback level only (e.g. to avoid clipping a speaker or "
+        "mic preamp). The inverse filter is always generated at full digital scale, since it's "
+        "a deconvolution kernel, not something you play back."
+    )
 
     col3, col4, col5 = st.columns(3)
     with col3:
@@ -67,7 +72,7 @@ if submitted:
         sweep = exponential_sweep(f1, f2, duration, fs, amplitude=amplitude, fade_out_ms=fade_out_ms)
         sweep = add_tail_silence(sweep, fs, tail_silence_s)
 
-        inv = inverse_filter(f1, f2, duration, fs, amplitude=amplitude, fade_out_ms=fade_out_ms)
+        inv = inverse_filter(f1, f2, duration, fs, fade_out_ms=fade_out_ms)
 
         if channels == 2:
             sweep = np.column_stack([sweep, sweep])

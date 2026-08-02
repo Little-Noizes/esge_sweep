@@ -16,7 +16,10 @@ and distortion with a swept-sine technique"*, AES 108th Convention, Paris.
   `exp(-t*R/T)`. This corrects for the sweep's inherent -3 dB/octave
   spectral tilt (equal time per octave → falling energy per Hz at higher
   frequencies), so that convolving the sweep with this filter collapses it
-  to an impulse.
+  to an impulse. Always generated at full digital scale, independent of the
+  sweep's playback amplitude — it's a deconvolution kernel, not something
+  you play back, so tying its level to the sweep's amplitude would just
+  rescale every measurement by whatever playback level was chosen.
 
 To measure an impulse response: play the generated sweep through the system
 under test, record the response, then convolve the recording with the

@@ -52,16 +52,20 @@ def exponential_sweep(f1, f2, duration, fs, amplitude=1.0, fade_out_ms=0.0):
     return sweep
 
 
-def inverse_filter(f1, f2, duration, fs, amplitude=1.0, fade_out_ms=0.0):
+def inverse_filter(f1, f2, duration, fs, fade_out_ms=0.0):
     """Generate the matched inverse filter for a Farina exponential sweep.
 
     Convolving a recorded response to `exponential_sweep(...)` with this
     filter yields the (linear) impulse response of the system under test.
+
+    Always generated at full digital scale (peak ~1.0), independent of the
+    sweep's playback amplitude: the inverse filter is a deconvolution kernel,
+    never played back, so tying its level to the sweep's amplitude would just
+    rescale every measurement by whatever playback level was chosen and waste
+    bit-depth resolution at lower amplitudes.
     """
     _validate(f1, f2, duration, fs)
 
-    # Build from an un-faded, unit-amplitude sweep so the envelope maths
-    # below is exact, then apply amplitude/fade afterwards.
     n_samples = int(round(duration * fs))
     t = np.arange(n_samples) / fs
     R = np.log(f2 / f1)
@@ -70,7 +74,6 @@ def inverse_filter(f1, f2, duration, fs, amplitude=1.0, fade_out_ms=0.0):
     envelope = np.exp(-t * R / duration)  # 1 -> f1/f2 over the duration
 
     inv = sweep[::-1] * envelope
-    inv *= amplitude
 
     _apply_fade_out(inv, fs, fade_out_ms)
     return inv
